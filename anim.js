@@ -47,3 +47,80 @@
     gsap.to(nodes, { opacity: 0.35, duration: 0.55, stagger: { each: 0.4, repeat: -1, yoyo: true }, delay: 1.2 });
   });
 })();
+
+// Reviews slider (homepage). Track is scrollable without JS; buttons and
+// dots are added only when this runs.
+(function () {
+  var track = document.querySelector(".rev-track");
+  if (!track) return;
+  var sec = track.closest(".reviews-sec");
+  if (sec) sec.classList.add("js-rev");
+  var cards = track.querySelectorAll(".rev-card");
+  var dotsBox = document.querySelector(".rev-dots");
+  var dots = [];
+  function step() {
+    if (!cards.length) return track.clientWidth;
+    var gap = parseFloat(getComputedStyle(track).gap) || 22;
+    return cards[0].offsetWidth + gap;
+  }
+  function syncDots() {
+    var i = Math.round(track.scrollLeft / step());
+    dots.forEach(function (d, j) { d.classList.toggle("on", j === i); });
+  }
+  if (dotsBox) {
+    cards.forEach(function (_, i) {
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "rev-dot";
+      d.setAttribute("aria-label", "Go to review " + (i + 1));
+      d.addEventListener("click", function () { track.scrollTo({ left: i * step(), behavior: "smooth" }); });
+      dotsBox.appendChild(d); dots.push(d);
+    });
+    track.addEventListener("scroll", function () { requestAnimationFrame(syncDots); }, { passive: true });
+    syncDots();
+  }
+  var prev = document.querySelector(".rev-prev"), next = document.querySelector(".rev-next");
+  if (prev) prev.addEventListener("click", function () { track.scrollBy({ left: -step(), behavior: "smooth" }); });
+  if (next) next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: "smooth" }); });
+})();
+
+// Stacked-sections scroll effect (homepage, desktop and tablet only).
+// Each major section pins while the next slides up over it; the covered
+// section scales down slightly and dims. Phone widths keep normal flow.
+// Without GSAP or JS the page is a normal, fully visible page.
+(function () {
+  if (!window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  var mm = gsap.matchMedia();
+  mm.add("(min-width: 761px)", function () {
+    var panels = gsap.utils.toArray(".stack-panel");
+    if (panels.length < 2) return;
+    document.documentElement.classList.add("stack-on");
+    panels.forEach(function (panel, i) {
+      panel.style.zIndex = i + 1;
+      var dim = document.createElement("div");
+      dim.className = "stack-dim";
+      panel.appendChild(dim);
+      var next = panels[i + 1] || document.querySelector(".site-footer");
+      if (!next) return;
+      ScrollTrigger.create({
+        trigger: panel,
+        start: function () { return panel.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"; },
+        endTrigger: next,
+        end: "top top",
+        pin: true,
+        pinSpacing: false,
+        anticipatePin: 1
+      });
+      gsap.fromTo(panel, { scale: 1, borderRadius: "0px" }, {
+        scale: 0.94, borderRadius: "18px", ease: "none",
+        scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true }
+      });
+      gsap.to(dim, {
+        opacity: 0.38, ease: "none",
+        scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true }
+      });
+    });
+    window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+    return function () { document.documentElement.classList.remove("stack-on"); };
+  });
+})();
