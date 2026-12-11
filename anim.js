@@ -83,44 +83,105 @@
   if (next) next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: "smooth" }); });
 })();
 
-// Stacked-sections scroll effect (homepage, desktop and tablet only).
-// Each major section pins while the next slides up over it; the covered
-// section scales down slightly and dims. Phone widths keep normal flow.
-// Without GSAP or JS the page is a normal, fully visible page.
+
+// Homepage animation layer (2026-12-12): reveal staggers, count-up numbers,
+// parallax accents. Transform and opacity only; every tween uses
+// immediateRender: false, so content sits fully visible until its moment
+// and stays visible with JavaScript off or the CDN blocked.
 (function () {
   if (!window.gsap || !window.ScrollTrigger) return;
+  if (!document.querySelector(".home-panel")) return;
   gsap.registerPlugin(ScrollTrigger);
-  var mm = gsap.matchMedia();
-  mm.add("(min-width: 761px)", function () {
-    var panels = gsap.utils.toArray(".stack-panel");
-    if (panels.length < 2) return;
-    document.documentElement.classList.add("stack-on");
-    panels.forEach(function (panel, i) {
-      panel.style.zIndex = i + 1;
-      var dim = document.createElement("div");
-      dim.className = "stack-dim";
-      panel.appendChild(dim);
-      var next = panels[i + 1] || document.querySelector(".site-footer");
-      if (!next) return;
-      ScrollTrigger.create({
-        trigger: panel,
-        start: function () { return panel.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"; },
-        endTrigger: next,
-        end: "top top",
-        pin: true,
-        pinSpacing: false,
-        anticipatePin: 1
-      });
-      gsap.fromTo(panel, { scale: 1, borderRadius: "0px" }, {
-        scale: 0.94, borderRadius: "18px", ease: "none",
-        scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true }
-      });
-      gsap.to(dim, {
-        opacity: 0.38, ease: "none",
-        scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true }
-      });
+  var wide = window.matchMedia("(min-width: 761px)").matches;
+  var rise = wide ? 30 : 18;
+
+  // Section headings and kickers
+  gsap.utils.toArray(".home-panel .sec-head, .home-panel .sec-head-c, .home-panel .kick-c, .home-panel .consult-in").forEach(function (el) {
+    gsap.from(el, { y: rise, opacity: 0, duration: 0.7, ease: "power3.out", immediateRender: false,
+      scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+  });
+
+  // Card and tile groups stagger in
+  var groups = ".demo-grid, .mini-grid, .post-grid, .ind-grid, .order-steps, .promise-list, .ed-cols, .svc4, .why10, .principles, .tools-row, .num-grid";
+  gsap.utils.toArray(groups).forEach(function (grid) {
+    if (!grid.children.length) return;
+    gsap.from(grid.children, { y: rise, opacity: 0, duration: 0.65, stagger: 0.09, ease: "power3.out", immediateRender: false,
+      scrollTrigger: { trigger: grid, start: "top 86%", once: true } });
+  });
+
+  // Reviews cards arrive with a stagger when the panel enters
+  var revTrack = document.querySelector(".rev-track");
+  if (revTrack) {
+    gsap.from(revTrack.children, { y: rise, opacity: 0, duration: 0.65, stagger: 0.1, ease: "power3.out", immediateRender: false,
+      scrollTrigger: { trigger: revTrack, start: "top 88%", once: true } });
+  }
+
+  // Honest numbers count up once
+  gsap.utils.toArray(".num-val[data-count]").forEach(function (el) {
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    var suffix = el.getAttribute("data-suffix") || "";
+    var obj = { v: 0 };
+    gsap.to(obj, { v: target, duration: 1.4, ease: "power2.out", immediateRender: false,
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+      onUpdate: function () { el.textContent = Math.round(obj.v) + suffix; },
+      onComplete: function () { el.textContent = target + suffix; } });
+  });
+
+  // Subtle parallax accents, desktop and tablet only
+  if (wide) {
+    var wm = document.querySelector(".home-hero .watermark");
+    if (wm) gsap.to(wm, { yPercent: 14, ease: "none",
+      scrollTrigger: { trigger: ".sp-hero", start: "top top", end: "bottom top", scrub: true } });
+    var zband = document.querySelector(".zband10");
+    if (zband) gsap.fromTo(zband, { x: 0 }, { x: -60, ease: "none",
+      scrollTrigger: { trigger: ".sp-hero", start: "top top", end: "bottom top", scrub: true } });
+  }
+
+  // FAQ height changes: refresh trigger positions after the accordion settles
+  document.querySelectorAll(".faq-q").forEach(function (btn) {
+    btn.addEventListener("click", function () { setTimeout(function () { ScrollTrigger.refresh(); }, 380); });
+  });
+})();
+
+// Smooth scrolling (Lenis), desktop and tablet only. Phones keep native
+// touch scrolling. The chat panel keeps its own scroll.
+(function () {
+  if (!document.querySelector(".home-panel")) return;
+  if (!window.Lenis) return;
+  var lenis = null, rafId = null;
+  function start() {
+    if (lenis) return;
+    lenis = new window.Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      prevent: function (node) { return !!(node.closest && node.closest("#ilz-panel")); }
     });
-    window.addEventListener("load", function () { ScrollTrigger.refresh(); });
-    return function () { document.documentElement.classList.remove("stack-on"); };
+    if (window.gsap && window.ScrollTrigger) {
+      lenis.on("scroll", window.ScrollTrigger.update);
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      var loop = function (time) { lenis.raf(time); rafId = requestAnimationFrame(loop); };
+      rafId = requestAnimationFrame(loop);
+    }
+    window.__ilzLenis = lenis;
+  }
+  function stop() {
+    if (!lenis) return;
+    lenis.destroy(); lenis = null; window.__ilzLenis = null;
+    if (rafId) cancelAnimationFrame(rafId);
+  }
+  var mq = window.matchMedia("(min-width: 761px)");
+  if (mq.matches) start();
+  if (mq.addEventListener) mq.addEventListener("change", function (e) { e.matches ? start() : stop(); });
+  // Smooth in-page anchor jumps
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || !lenis) return;
+    var id = a.getAttribute("href");
+    if (id.length > 1 && document.querySelector(id)) {
+      e.preventDefault();
+      lenis.scrollTo(id, { offset: -10 });
+    }
   });
 })();

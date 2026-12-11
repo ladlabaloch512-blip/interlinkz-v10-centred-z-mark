@@ -450,19 +450,19 @@ main{padding-bottom:64px}
  .foot-bar{padding-left:44px}
 }
 
-/* Homepage finalize (2026-12-11): stacked panels, reviews slider, contact section */
+/* Homepage finalize (2026-12-11): home panels, reviews slider, contact section */
 .home-main{padding-bottom:0}
 .home-main .cta-grey10{margin:0;background:transparent}
-.stack-panel{position:relative;padding:56px 0;background:#fff}
-.stack-panel.sp-hero{padding-top:8px}
-.stack-panel.sp-soft{background:var(--soft)}
-.stack-panel.sp-dark{background:#242428;color:#fff}
-.stack-panel.sp-cta{background:var(--yellow);padding:0}
-.stack-panel.sp-cta .btn{background:#242428;color:var(--yellow)}
-.stack-panel.sp-cta .btn:hover{filter:none;background:#fff;color:#242428}
-.stack-panel>section{margin-top:0;margin-bottom:0}
-.stack-panel .x-sec{padding-top:0}
-.stack-panel .x-sec+.x-sec{margin-top:56px}
+.home-panel{position:relative;padding:56px 0;background:#fff}
+.home-panel.sp-hero{padding-top:8px}
+.home-panel.sp-soft{background:var(--soft)}
+.home-panel.sp-dark{background:#242428;color:#fff}
+.home-panel.sp-cta{background:var(--yellow);padding:0}
+.home-panel.sp-cta .btn{background:#242428;color:var(--yellow)}
+.home-panel.sp-cta .btn:hover{filter:none;background:#fff;color:#242428}
+.home-panel>section{margin-top:0;margin-bottom:0}
+.home-panel .x-sec{padding-top:0}
+.home-panel .x-sec+.x-sec{margin-top:56px}
 .mid-cta{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:38px;text-align:center}
 .mid-cta p{font-size:19px;font-weight:700}
 .demo-actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:8px}
@@ -488,20 +488,68 @@ main{padding-bottom:64px}
 .btn-dark:hover{filter:none;background:var(--yellow);color:#242428}
 .contact-mail{font-weight:700;font-size:17px}
 .contact-mail:hover{text-decoration:underline}
-.stack-dim{position:absolute;inset:0;background:#242428;opacity:0;pointer-events:none;z-index:5}
-html.stack-on{background:#242428}
-.stack-on body{background:#242428}
-.stack-on .site-footer{position:relative;z-index:20}
-@media(min-width:761px){
-.stack-panel{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:72px 0;overflow:hidden;box-shadow:0 -24px 48px rgba(36,36,40,.18)}
-.stack-panel.sp-hero{box-shadow:none;padding-top:24px;justify-content:flex-start;min-height:calc(100vh - 77px)}
-.stack-panel.sp-cta{padding:72px 0}
-.stack-panel>*{width:100%}
-}
 @media(max-width:1020px){.rev-card{flex-basis:calc((100% - 22px)/2)}}
 @media(max-width:760px){
-.stack-panel{padding:44px 0}
-.stack-panel.sp-cta{padding:0}
+.home-panel{padding:44px 0}
+.home-panel.sp-cta{padding:0}
 .rev-card{flex-basis:88%}
 .mid-cta{gap:14px}
+}
+
+/* Homepage depth round 2 (2026-12-12): numbers, industries, consultation, ordering, promise */
+.home-panel{padding:64px 0}
+.home-panel.sp-hero{padding-top:8px}
+.home-panel.sp-numbers{background:#242428;color:#fff;padding:44px 0}
+.home-panel.sp-consult{background:var(--yellow);padding:52px 0}
+.home-panel.sp-cta{padding:0}
+.num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;text-align:center}
+.num-item{border-top:3px solid var(--yellow);padding-top:18px}
+.num-val{display:block;font-size:46px;font-weight:800;line-height:1;color:var(--yellow)}
+.num-lab{display:block;margin-top:8px;font-size:15.5px;color:#fff}
+.ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.ind-tile{background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:26px;text-align:center;transition:transform .25s ease,box-shadow .25s ease}
+.ind-tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(36,36,40,.12)}
+.ind-tile h3{font-size:19px;margin-bottom:8px}
+.ind-tile p{font-size:16px;line-height:1.55}
+.tools-lab{margin-top:38px;font-size:14px;letter-spacing:2px;font-weight:700;text-align:center;text-transform:uppercase}
+.tools-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;justify-content:center}
+.tools-row span{border:1.5px solid var(--ink);border-radius:9px;padding:10px 18px;font-weight:700;font-size:15.5px;background:#fff;transition:background .2s ease,color .2s ease}
+.tools-row span:hover{background:#242428;color:var(--yellow)}
+.consult-in{text-align:center}
+.consult-in h2{font-size:36px;font-weight:800;letter-spacing:-.5px}
+.consult-in p{font-size:18px;margin:10px auto 0;max-width:600px}
+.consult-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.btn-dark2{background:#242428;color:var(--yellow)}
+.btn-dark2:hover{filter:none;background:#fff;color:#242428}
+.btn-light2{background:#fff;color:#242428}
+.btn-light2:hover{filter:none;background:#242428;color:#fff}
+.order-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:34px}
+.order-step{border-top:3px solid var(--yellow);padding-top:18px;text-align:center}
+.order-n{font-size:15px;font-weight:800;letter-spacing:2px}
+.order-step h3{font-size:18.5px;margin:8px 0}
+.order-step p{font-size:15.5px;line-height:1.55}
+.promise-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin:32px auto 0;padding:0;max-width:940px;text-align:left}
+.promise-list li{font-size:17.5px;padding-left:34px;position:relative;line-height:1.5}
+.promise-list li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:5px;background:var(--yellow)}
+.promise-list li::after{content:"";position:absolute;left:6px;top:8px;width:8px;height:5px;border-left:2.5px solid #242428;border-bottom:2.5px solid #242428;transform:rotate(-45deg)}
+.btn{transition:background .2s ease,color .2s ease,transform .15s ease,filter .2s ease}
+.btn:active{transform:scale(.97)}
+.demo-card,.mini-card,.post-card,.rev-card{transition:transform .25s ease,box-shadow .25s ease}
+.demo-card:hover,.mini-card:hover,.post-card:hover,.rev-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(36,36,40,.12)}
+#ilz-panel{overscroll-behavior:contain}
+@media(max-width:1020px){
+.ind-grid{grid-template-columns:1fr 1fr}
+.order-steps{grid-template-columns:repeat(3,1fr)}
+.num-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+.home-panel{padding:44px 0}
+.home-panel.sp-numbers{padding:36px 0}
+.home-panel.sp-consult{padding:40px 0}
+.home-panel.sp-cta{padding:0}
+.ind-grid{grid-template-columns:1fr}
+.order-steps{grid-template-columns:1fr}
+.promise-list{grid-template-columns:1fr}
+.num-val{font-size:38px}
+.consult-in h2{font-size:29px}
 }
